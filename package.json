@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-soft-pad",
-  "version": "2.5.2",
+  "version": "2.5.3",
   "description": "给 Coo 桌宠脚下垫一块软乎乎的软垫：内置 5 款精绘图案拼色皮肤（星空丝绒/草莓奶霜/奶咖格子/抹茶针织/晴空云朵）+ 可自定义调色纯色绒面款，仿桌宠原生 2×3 悬停圆钮侧栏、双屏等大丝滑拖动、100% 实心不透、软着陆不摔晕。采用注释标记块注入，不修改 core 源码，兼容 pet-moves，随时一键摘除。\n需 Coopanion 0.2.22+ / 桌宠 0.2.0+",
   "type": "module",
   "main": "./dist/index.js",
