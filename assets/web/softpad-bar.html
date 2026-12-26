@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SoftPad Bar</title>
+<style>
+  :root {
+    --motion-fast: 150ms;
+    --motion-slow: 280ms;
+    --motion-pop: cubic-bezier(.3, 1.5, .5, 1);
+    --motion-return: cubic-bezier(.2, .7, .3, 1);
+    --pop-out: 130ms;
+    --surface: #151A22;
+    --glass: rgba(21, 26, 34, .92);
+    --text: #E9EDF2;
+    --muted: #8C95A3;
+    --line: rgba(255, 255, 255, .14);
+    --ink: rgba(255, 255, 255, .90);
+    --eye: #2FD59B;
+    --accent: #7cc4ff;
+    --danger: #ff6369;
+    --sheen: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(0, 0, 0, .14));
+    --lift: 0 1px 2px rgba(0, 0, 0, .30), 0 6px 16px rgba(0, 0, 0, .34);
+    --halo: 0 0 0 4px rgba(124, 196, 255, .20);
+  }
+  :root[data-theme="light"] {
+    --surface: #FFFFFF;
+    --glass: rgba(255, 255, 255, .92);
+    --text: #1B1626;
+    --muted: #6A6577;
+    --line: rgba(27, 22, 38, .12);
+    --ink: #1B1626;
+    --eye: #00A870;
+    --accent: #2c8fe6;
+    --danger: #e5484d;
+    --sheen: linear-gradient(180deg, rgba(255, 255, 255, .65), rgba(27, 22, 38, .04));
+    --lift: 0 1px 2px rgba(27, 22, 38, .12), 0 6px 16px rgba(27, 22, 38, .16);
+    --halo: 0 0 0 4px rgba(44, 143, 230, .18);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: transparent;
+    font-family: "Microsoft YaHei UI", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+    color: var(--text);
+  }
+
+  .shell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%; height: 100%;
+    padding: 8px;
+    gap: 8px;
+  }
+  .shell.side-right { flex-direction: row; justify-content: flex-start; --dx: -16px; }
+  .shell.side-left { flex-direction: row-reverse; justify-content: flex-start; --dx: 16px; }
+  .shell.side-top { flex-direction: row; justify-content: center; --dx: 0px; }
+
+  /* Pet-native 2x3 circular frosted-glass button rail */
+  .rail {
+    flex: none;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, 36px);
+    gap: 8px;
+    padding: 2px;
+  }
+  .tool {
+    position: relative;
+    display: grid; place-items: center;
+    width: 36px; height: 36px; padding: 0;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--sheen), var(--glass);
+    color: var(--text);
+    box-shadow: var(--lift);
+    cursor: pointer;
+    transition: border-color var(--motion-fast), color var(--motion-fast), box-shadow var(--motion-fast), transform var(--motion-fast) var(--motion-pop), background var(--motion-fast);
+  }
+  .tool svg {
+    width: 18px; height: 18px; display: block;
+    fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .tool:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    box-shadow: var(--halo), var(--lift);
+    transform: scale(1.08);
+  }
+  .tool.active {
+    color: var(--accent);
+    border-color: var(--accent);
+    box-shadow: var(--halo), var(--lift);
+  }
+  .tool.locked {
+    color: var(--eye);
+    border-color: var(--eye);
+  }
+  .tool.danger:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+    box-shadow: 0 0 0 4px rgba(255, 99, 105, .20), var(--lift);
+  }
+
+  /* Staggered pop-in and fold-back matching pet.css */
+  .shell.entering .tool {
+    animation: m-in var(--motion-slow) var(--motion-pop) backwards;
+    animation-delay: calc(var(--i, 0) * 24ms);
+  }
+  .shell.leaving .tool {
+    animation: m-out var(--pop-out) ease-in forwards;
+    pointer-events: none;
+  }
+  .shell.leaving .drawer {
+    animation: d-out var(--pop-out) ease-in forwards;
+    pointer-events: none;
+  }
+  @keyframes m-in {
+    from { transform: translateX(var(--dx, -16px)) scale(.35); opacity: 0; }
+  }
+  @keyframes m-out {
+    to { transform: translateX(var(--dx, -16px)) scale(.4); opacity: 0; }
+  }
+
+  /* Sleek contextual popover drawer (only mounted when size / opacity / color is active) */
+  .drawer {
+    flex: none;
+    width: 212px;
+    height: 132px;
+    padding: 9px 10px;
+    border-radius: 16px;
+    border: 2px solid var(--ink);
+    background: var(--sheen), var(--glass);
+    box-shadow: var(--lift);
+    display: flex; flex-direction: column; justify-content: space-between;
+    animation: d-in 190ms var(--motion-pop) backwards;
+  }
+  .drawer[hidden] { display: none; }
+  @keyframes d-in {
+    from { opacity: 0; transform: translateX(calc(var(--dx, -16px) * .45)) scale(.92); }
+  }
+  @keyframes d-out {
+    to { opacity: 0; transform: translateX(calc(var(--dx, -16px) * .45)) scale(.92); }
+  }
+
+  .d-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .d-title { font-weight: 700; color: var(--text); font-size: 11.5px; }
+  .d-val { color: var(--accent); font-weight: 700; }
+
+  .ctl-row { display: flex; align-items: center; gap: 6px; }
+  input[type="range"] {
+    flex: 1; min-width: 0; height: 22px; margin: 0; padding: 0;
+    background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 999px; background: var(--line);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; margin-top: -5px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .38); cursor: grab;
+  }
+  input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.12); }
+
+  .step {
+    flex: none; width: 24px; height: 24px; padding: 0;
+    border-radius: 50%; border: 1.5px solid var(--line);
+    background: transparent; color: var(--text);
+    cursor: pointer; font-size: 14px; line-height: 1;
+    display: grid; place-items: center;
+    transition: border-color var(--motion-fast), color var(--motion-fast);
+  }
+  .step:hover { border-color: var(--accent); color: var(--accent); }
+
+  .chips { display: flex; gap: 4px; }
+  .chip {
+    flex: 1; padding: 4px 0; border-radius: 999px;
+    border: 1.5px solid var(--line); background: transparent;
+    color: var(--muted); font-size: 10.5px; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: all var(--motion-fast);
+  }
+  .chip:hover, .chip.on {
+    border-color: var(--accent); color: var(--text);
+    background: rgba(124, 196, 255, .18);
+  }
+
+  .skins {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; align-items: center;
+  }
+  .skin {
+    height: 26px; padding: 2px; border-radius: 8px;
+    border: 1.5px solid var(--line); background: rgba(255, 255, 255, .05);
+    display: grid; place-items: center; cursor: pointer; overflow: hidden;
+    transition: transform var(--motion-fast) var(--motion-pop), border-color var(--motion-fast), box-shadow var(--motion-fast);
+  }
+  :root[data-theme="light"] .skin { background: rgba(27, 22, 38, .05); }
+  .skin:hover { transform: scale(1.08); border-color: var(--accent); }
+  .skin.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124, 196, 255, .28); }
+  .skin img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+  .skin-solid { width: 18px; height: 10px; border-radius: 999px; border: 1.5px solid rgba(0, 0, 0, .25); }
+
+  .swatches {
+    display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; align-items: center; justify-items: center;
+  }
+  .dot {
+    width: 15px; height: 15px; padding: 0; border-radius: 50%;
+    border: 1.5px solid var(--line); cursor: pointer;
+    transition: transform var(--motion-fast) var(--motion-pop), box-shadow var(--motion-fast);
+  }
+  .dot:hover { transform: scale(1.18); }
+  .dot.on { border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--accent); }
+  .picker {
+    width: 15px; height: 15px; padding: 0;
+    border: 1.5px solid var(--line); border-radius: 50%;
+    background: transparent; cursor: pointer; overflow: hidden;
+  }
+  .picker::-webkit-color-swatch-wrapper { padding: 0; }
+  .picker::-webkit-color-swatch { border: 0; border-radius: 50%; }
+
+  .mini-row { display: flex; gap: 4px; }
+  .mini {
+    flex: 1; padding: 3px 0; border-radius: 999px;
+    border: 1.5px solid var(--line); background: transparent;
+    color: var(--muted); font-size: 10px; cursor: pointer;
+    transition: all var(--motion-fast);
+  }
+  .mini:hover, .mini.on {
+    border-color: var(--accent); color: var(--text);
+    background: rgba(124, 196, 255, .18);
+  }
+</style>
+</head>
+<body>
+<div class="shell side-right" id="shell">
+  <div class="rail" id="rail" role="toolbar" aria-label="软垫工具栏">
+    <button class="tool" id="bSize" data-drawer="size" style="--i:0" type="button" title="大小（悬停/点击调节）">
+      <svg viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>
+    </button>
+    <button class="tool" id="bOp" data-drawer="opacity" style="--i:1" type="button" title="透明度（100% 完全不透明）">
+      <svg viewBox="0 0 24 24"><path d="M12 3s6 6.8 6 11a6 6 0 1 1-12 0c0-4.2 6-11 6-11z"/></svg>
+    </button>
+    <button class="tool" id="bColor" data-drawer="color" style="--i:2" type="button" title="款式与配色">
+      <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a1 1 0 0 1 0-2h4a5 5 0 0 0 5-5c0-3.3-4-6-9-6z"/><circle cx="7.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="10.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="14.5" cy="7.5" r=".8" fill="currentColor"/></svg>
+    </button>
+    <button class="tool" id="bFloor" style="--i:3" type="button" title="贴到当前屏底边">
+      <svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg>
+    </button>
+    <button class="tool" id="bLock" style="--i:4" type="button" title="锁定/解锁拖动">
+      <svg id="lockIcon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.3-2.2"/></svg>
+    </button>
+    <button class="tool danger" id="bHide" style="--i:5" type="button" title="隐藏软垫（可从托盘或面板找回）">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer" id="drawer" hidden></div>
+</div>
+<script src="/web/softpad-bar.js"></script>
+</body>
+</html>

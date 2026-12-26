@@ -1,0 +1,72 @@
+{
+  "name": "cortico-world-soft-pad",
+  "version": "2.5.2",
+  "description": "给 Coo 桌宠脚下垫一块软乎乎的软垫：内置 5 款精绘图案拼色皮肤（星空丝绒/草莓奶霜/奶咖格子/抹茶针织/晴空云朵）+ 可自定义调色纯色绒面款，仿桌宠原生 2×3 悬停圆钮侧栏、双屏等大丝滑拖动、100% 实心不透、软着陆不摔晕。采用注释标记块注入，不修改 core 源码，兼容 pet-moves，随时一键摘除。\n需 Coopanion 0.2.22+ / 桌宠 0.2.0+",
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "describe.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "cortico-world",
+    "cortico",
+    "coopanion",
+    "desktop-pet",
+    "pet",
+    "cushion",
+    "soft-pad"
+  ],
+  "license": "MIT",
+  "author": "liangluo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liangluozzz/cortico-world-soft-pad.git"
+  },
+  "homepage": "https://github.com/liangluozzz/cortico-world-soft-pad#readme",
+  "bugs": {
+    "url": "https://github.com/liangluozzz/cortico-world-soft-pad/issues"
+  },
+  "os": [
+    "win32"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "cortico": {
+    "kind": "world",
+    "api": 6,
+    "displayName": "桌宠软垫",
+    "icon": "assets/icon.png",
+    "screenshots": [
+      "assets/screenshots/1-starry-pet.jpg",
+      "assets/screenshots/2-matcha-bar.jpg",
+      "assets/screenshots/3-style-bar.png",
+      "assets/screenshots/4-webui.png"
+    ],
+    "webUiClient": "dist/webui.js",
+    "webUiStyle": "dist/webui.css",
+    "describe": "describe.json",
+    "tags": [
+      "companion",
+      "experimental"
+    ],
+    "locales": {
+      "zh": {
+        "displayName": "桌宠软垫",
+        "description": "给桌宠脚下垫一块软乎乎的软垫：位置、大小、颜色与透明度任意调，把她拎起来丢到垫子上软着陆（压扁回弹＋开心，不摔晕）。标记块注入，不覆盖 pet-moves。"
+      },
+      "en": {
+        "displayName": "Desktop Pet Soft Pad",
+        "description": "Places a customizable plush cushion under your desktop pet. Adjust position, size, color, and opacity; dropping or throwing her onto it gives a soft, happy landing without getting dizzy. Marker-block injection keeps pet-moves intact."
+      }
+    }
+  }
+}

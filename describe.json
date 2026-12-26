@@ -1,0 +1,68 @@
+{
+  "tools": [
+    {
+      "name": "soft_pad_status",
+      "description": "查看桌宠软垫的当前配置（开关、位置、尺寸、颜色、透明度）以及目标文件标记块补丁是否齐全。",
+      "parameters": { "type": "object", "properties": {} },
+      "tags": ["read"],
+      "summary": { "zh": "查看软垫状态", "en": "Check soft pad status" }
+    },
+    {
+      "name": "soft_pad_set",
+      "description": "调整桌宠软垫开关、位置、尺寸、颜色、透明度，或是否软着陆时通知桌宠。写入 pad.json 后约 150ms 自动同步到桌宠画面。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "on": { "type": "boolean", "description": "是否显示并启用软垫" },
+          "widthPx": { "type": "number", "description": "固定像素宽度（80–1200，横屏竖屏大小完全一致）" },
+          "heightPx": { "type": ["number", "null"], "description": "固定像素高度（24–600），null 自动按 widthPx × 0.37" },
+          "screenX": { "type": ["number", "null"], "description": "虚拟桌面全局中心 X（DIP，可为负）" },
+          "screenY": { "type": ["number", "null"], "description": "虚拟桌面全局顶面 Y（DIP，可为负）" },
+          "locked": { "type": "boolean", "description": "是否锁定位置防误拖" },
+          "pinBar": { "type": "boolean", "description": "是否常驻显示软垫悬浮侧栏" },
+          "x": { "type": "number", "description": "兼容横向比例（0–1，0.5 为居中）" },
+          "y": { "type": "number", "description": "兼容顶面纵向比例（0–1，0.91 约在任务栏上方脚下）" },
+          "w": { "type": "number", "description": "兼容宽度占舞台宽比例（0.04–0.95）" },
+          "h": { "type": ["number", "null"], "description": "兼容高度占舞台高比例（0.02–0.6），传 null 自动保持比例" },
+          "color": { "type": "string", "description": "十六进制颜色，例如 #8fd3ff、#ffb3c6" },
+          "opacity": { "type": "number", "description": "不透明度（0.1–1）" },
+          "image": { "type": "string", "description": "软垫款式文件名：pad-starry.png（星空丝绒）、pad-strawberry.png（草莓奶霜）、pad-gingham.png（奶咖格子）、pad-knit.png（抹茶针织）、pad-cloud.png（晴空云朵）、softpad.png（纯色绒面可调色），或 none（渐变款）" },
+          "notifyCoo": { "type": "boolean", "description": "丢到软垫软着陆时是否发一条 touch 事件给 Coo" },
+          "bounce": { "type": "boolean", "description": "弹力床模式：越高越弹，像落在软床上" },
+          "bounceStrength": { "type": "number", "description": "弹力系数（0.35–0.85，默认 0.62）" },
+          "autoPlay": { "type": "boolean", "description": "桌宠闲逛时是否偶尔主动蹦上软垫玩" }
+        }
+      },
+      "tags": ["act"],
+      "summary": { "zh": "设置软垫参数", "en": "Update soft pad settings" }
+    },
+    {
+      "name": "soft_pad_apply",
+      "description": "使用注释标记块将软垫功能注入桌宠（幂等，不整文件覆盖，兼容 pet-moves）。改动 host/electron-main.cjs 或 host/preload.cjs 后需重启 Coo 生效。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "force": { "type": "boolean", "description": "版本不匹配时也强制尝试注入" }
+        }
+      },
+      "tags": ["act"],
+      "summary": { "zh": "安装/补回软垫补丁", "en": "Apply soft pad marker blocks" }
+    },
+    {
+      "name": "soft_pad_restore",
+      "description": "仅摘除桌宠文件里的 soft-pad 标记块并移除 softpad.png，不影响 pet-moves 等其他插件的改动。",
+      "parameters": { "type": "object", "properties": {} },
+      "tags": ["act"],
+      "summary": { "zh": "摘除软垫补丁", "en": "Remove soft pad marker blocks" }
+    }
+  ],
+  "events": [],
+  "prompts": [
+    {
+      "key": "worlds.soft-pad.envPrompt",
+      "title": "桌宠软垫 环境提示词",
+      "role": "envPrompt",
+      "content": "桌宠脚下可以放一块「软垫」（由「桌宠软垫」world 提供）。把你拎起来丢在软垫上时你会软着陆（压扁回弹、开心一笑、不摔晕），丢在垫子外照常。主人想开/关软垫、移动位置、调整大小或换颜色时，可调用 soft_pad_set；想看状态或补丁是否齐全时，调用 soft_pad_status。不要主动提这个插件，除非主人问起或聊到软垫。"
+    }
+  ]
+}
