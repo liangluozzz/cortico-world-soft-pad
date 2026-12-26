@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.4 (2026-12-26)
+
+- 根治「侧栏能弹出但软垫本身偶尔拖不动」的问题：在主进程 `__spTick` 中新增基于 `GetAsyncKeyState(VK_LBUTTON)` 上升沿的拖动兜底（与 `pad:dragStart` IPC 共用幂等的 `__spStartDrag`），不再依赖透明 `focusable: false` 子窗口的 `pointerdown` 命中与焦点状态；同时保持不误触侧栏按钮、不误抓正在拖拽中的桌宠。
+
 ## 2.5.3 (2026-12-26)
 
 - 在 `package.json` 中补充 GitHub 开源仓库链接（`repository` / `homepage` / `bugs`），扩展市场与 npm 页面现已展示源码仓库与问题反馈入口。
