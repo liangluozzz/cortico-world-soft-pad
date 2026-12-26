@@ -140,7 +140,7 @@ export function mount(ctx) {
     widthPx: 300, heightPx: null, screenX: null, screenY: null,
     locked: false, pinBar: false, color: '#8fd3ff', opacity: 1,
     image: 'pad-starry.png', notifyCoo: true,
-    bounce: true, bounceStrength: 0.62, autoPlay: true,
+    bounce: true, bounceStrength: 0.62, autoPlay: true, autoPlayFreq: 'mid', paddleMode: false,
   }
   let presets = PRESETS
   let busy = false
@@ -300,7 +300,24 @@ export function mount(ctx) {
     }
     rows.appendChild(row(doc, '弹力床', bWrap, '越高处落下弹得越高，绝不摔晕；关闭后柔和吸震。'))
 
-    rows.appendChild(row(doc, '自己蹦上去玩', toggle(doc, draft.autoPlay !== false, (v) => pushPatch({ autoPlay: v }, true))))
+    rows.appendChild(row(doc, '弹砖块模式', toggle(doc, !!draft.paddleMode, (v) => pushPatch({ paddleMode: v }, true)), '整活开关：往上拖软垫就能把她弹飞，撞屏幕顶和左右墙会弹回来！'))
+    const apWrap = el(doc, 'div', 'sp-rowctl')
+    apWrap.appendChild(toggle(doc, draft.autoPlay !== false, (v) => {
+      pushPatch({ autoPlay: v }, true)
+      paintRows()
+    }))
+    if (draft.autoPlay !== false) {
+      const curF = draft.autoPlayFreq === 'low' || draft.autoPlayFreq === 'high' ? draft.autoPlayFreq : 'mid'
+      for (const [lbl, val] of [['偶尔', 'low'], ['适中', 'mid'], ['爱玩', 'high']]) {
+        const fb = button(doc, `sp-btn sp-mini-btn${curF === val ? ' primary' : ''}`, lbl)
+        fb.addEventListener('click', () => {
+          pushPatch({ autoPlayFreq: val }, true)
+          paintRows()
+        })
+        apWrap.appendChild(fb)
+      }
+    }
+    rows.appendChild(row(doc, '自己蹦上去玩', apWrap, '主动跳上软垫时会通知她，让她自己开口说一句；调「爱玩」很快就会去玩。'))
 
     /* --- 折叠的「更多设置」 --- */
     moreRows.appendChild(row(doc, '弹力微调', slider(doc, {

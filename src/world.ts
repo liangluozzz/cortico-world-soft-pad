@@ -79,6 +79,10 @@ export interface SoftPadState {
   bounceStrength: number;
   /** 闲逛时是否偶尔主动蹦到软垫上玩耍。 */
   autoPlay: boolean;
+  /** 自己蹦上去玩的频率：'low' 偶尔 / 'mid' 适中 / 'high' 爱玩。 */
+  autoPlayFreq: 'low' | 'mid' | 'high';
+  /** 弹砖块 / 拍飞整活模式：拖动软垫往上拍即可把桌宠弹飞，撞顶与左右墙反弹。 */
+  paddleMode: boolean;
   /** 递增序号：面板点击「放到她脚下」时递增，让桌宠页面把软垫搬到宠物当前屏脚下。 */
   placeAtPetSeq: number;
 }
@@ -103,6 +107,8 @@ export function SOFT_PAD_DEFAULTS(): SoftPadState {
     bounce: true,
     bounceStrength: 0.62,
     autoPlay: true,
+    autoPlayFreq: 'mid',
+    paddleMode: false,
     placeAtPetSeq: 0,
   };
 }
@@ -193,6 +199,8 @@ export function normalizePadState(raw: Record<string, unknown>, base: SoftPadSta
     out.bounceStrength = round(clamp(Number(raw.bounceStrength), 0.35, 0.85), 2);
   }
   if (typeof raw.autoPlay === 'boolean') out.autoPlay = raw.autoPlay;
+  if (raw.autoPlayFreq === 'low' || raw.autoPlayFreq === 'mid' || raw.autoPlayFreq === 'high') out.autoPlayFreq = raw.autoPlayFreq;
+  if (typeof raw.paddleMode === 'boolean') out.paddleMode = raw.paddleMode;
   return out;
 }
 
@@ -660,6 +668,8 @@ export class SoftPadWorld {
             bounce: { type: 'boolean', description: '弹力床模式：越高越弹，像落在软床上' },
             bounceStrength: { type: 'number', description: '弹力系数（0.35–0.85，默认 0.62）' },
             autoPlay: { type: 'boolean', description: '桌宠闲逛时是否偶尔主动蹦上软垫玩' },
+            autoPlayFreq: { type: 'string', enum: ['low', 'mid', 'high'], description: '自己去玩床的频率（low 偶尔 / mid 适中 / high 爱玩）' },
+            paddleMode: { type: 'boolean', description: '弹砖块 / 拍飞整活模式：往上拖软垫可把桌宠弹飞，撞屏幕顶和左右墙反弹' },
           },
         },
         tags: ['act'],
